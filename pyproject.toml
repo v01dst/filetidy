@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "filetidy"
+version = "0.1.0"
+description = "Organize a messy folder into subfolders by category, extension, date or size. Dry-run and undoable."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "v01dst" }]
+keywords = ["cli", "automation", "file-organizer"]
+
+[project.scripts]
+filetidy = "filetidy.__main__:main"
+
+[tool.setuptools.packages.find]
+include = ["filetidy*"]
