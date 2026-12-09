@@ -2,6 +2,7 @@
 
 import json
 import os
+import time
 import shutil
 from datetime import datetime
 from pathlib import Path
@@ -45,7 +46,7 @@ def classify(path, mode="category"):
     raise ValueError(f"unknown mode {mode!r} (expected category, ext, date, size)")
 
 
-def plan(folder, mode="category", recursive=False, include_hidden=False):
+def plan(folder, mode="category", recursive=False, include_hidden=False, min_age=0):
     """Build a list of (source, destination) Path pairs. Nothing is moved."""
     folder = Path(folder)
     if not folder.is_dir():
@@ -61,6 +62,8 @@ def plan(folder, mode="category", recursive=False, include_hidden=False):
             continue
         rel = entry.relative_to(folder)
         if len(rel.parts) > 1 and not recursive:
+            continue
+        if min_age and time.time() - entry.stat().st_mtime < min_age:
             continue
         dest_dir = folder / classify(entry, mode)
         if recursive and len(rel.parts) > 1 and rel.parts[0] == classify(entry, mode):

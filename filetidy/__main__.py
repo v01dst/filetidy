@@ -17,6 +17,8 @@ def build_parser():
     group.add_argument("--undo", action="store_true", help="undo the last --apply using its manifest")
     p.add_argument("--recursive", action="store_true", help="include files in subfolders")
     p.add_argument("--include-hidden", action="store_true", help="include dotfiles")
+    p.add_argument("--min-age-hours", type=float, default=0.0,
+                   help="only move files at least this many hours old")
     return p
 
 
@@ -30,7 +32,8 @@ def main(argv=None):
             print(f"Undid {len(restored)} move(s).")
             return 0
         moves = plan(args.folder, mode=args.by, recursive=args.recursive,
-                     include_hidden=args.include_hidden)
+                     include_hidden=args.include_hidden,
+                     min_age=args.min_age_hours * 3600)
     except (NotADirectoryError, FileNotFoundError, ValueError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1

@@ -1,4 +1,5 @@
 import json
+import os
 import tempfile
 import unittest
 from pathlib import Path
@@ -68,6 +69,13 @@ class TestFiletidy(unittest.TestCase):
     def test_bad_folder(self):
         with self.assertRaises(NotADirectoryError):
             plan(self.folder / "nope")
+
+    def test_min_age_filter(self):
+        self.touch("new.txt")
+        old = self.touch("old.txt")
+        os.utime(old, (1_600_000_000, 1_600_000_000))
+        names = [src.name for src, _ in plan(self.folder, min_age=3600)]
+        self.assertEqual(names, ["old.txt"])
 
     def test_undo_without_manifest(self):
         with self.assertRaises(FileNotFoundError):
